@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For Zaline</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --sky: #a4e5ff;
+    --periwinkle: #b5d1ff;
+    --royal: #5e84e6;
+    --deep: #162c55;
+    --bg-dark: #070b14;
+    --neon-blue: #7EC8E3;
+    --text-glow: rgba(164,229,255,0.7);
+  }
+
+  html, body {
+    width: 100%; height: 100%;
+    background: radial-gradient(circle at 50% 50%, #0c1527 0%, #070b14 70%),
+                url('data:image/svg+xml,%3Csvg width="60" height="60" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"%3E%3Cg fill="none" fill-rule="evenodd"%3E%3Cg fill="%237EC8E3" fill-opacity="0.05"%3E%3Ccircle cx="3" cy="3" r="1"/%3E%3Ccircle cx="28" cy="18" r="1"/%3E%3Ccircle cx="53" cy="42" r="1.2"/%3E%3Ccircle cx="15" cy="53" r="1.1"/%3E%3Ccircle cx="38" cy="32" r="1"/%3E%3C/g%3E%3C/g%3E%3C/svg%3E'),
+                #070b14;
+    background-size: 100% 100%, 150px 150px, auto;
+    font-family: 'Inter', sans-serif;
+    color: rgba(200,220,255,0.85);
+    overflow: hidden;
+    user-select: none;
+    animation: backgroundShift 25s linear infinite;
+  }
+
+  @keyframes backgroundShift {
+    0% { background-position: 50% 50%, 0 0, 0 0; }
+    100% { background-position: 51% 51%, 300px 300px, 0 0; }
+  }
+
+  #app {
+    width: 100vw; height: 100vh;
+    position: relative;
+  }
+
+  /* --- ANIMASI TRANSISI PAGE --- */
+  .screen {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.6s cubic-bezier(0.4, 0, 0.2, 1), 
+                transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .screen.active {
+    opacity: 1;
+    pointer-events: all;
+    transform: translateX(0) scale(1);
+  }
+
+  .screen.exit-left {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(-30px) scale(0.98);
+  }
+
+  .screen.exit-right {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(30px) scale(0.98);
+  }
+
+  .screen.enter-left {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(-30px) scale(0.98);
+  }
+
+  /* --- STYLE GLASS CARD --- */
+  .glass-card {
+    background: linear-gradient(-45deg, rgba(20, 36, 68, 0.4), rgba(14, 24, 54, 0.65), rgba(25, 45, 85, 0.4), rgba(10, 18, 40, 0.6));
+    background-size: 400% 400%;
+    animation: glassShimmer 12s ease infinite;
+    border: 0.5px solid rgba(126,200,227,0.22);
+    border-radius: 24px;
+    padding: clamp(1.8rem, 4vw, 2.8rem) clamp(1.5rem, 4vw, 2.4rem);
+    max-width: 440px;
+    width: 100%;
+    backdrop-filter: blur(30px);
+    -webkit-backdrop-filter: blur(30px);
+    box-shadow: 0 20px 70px rgba(4, 6, 12, 0.7), 
+                inset 0 0 35px rgba(126,200,227,0.08);
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  @keyframes glassShimmer {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  .accent-line {
+    width: 55px; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(164,229,255,0.7), transparent);
+    margin: 0 auto 1.2rem;
+  }
+
+  /* --- SCREEN 1 --- */
+  #s1 { z-index: 10; }
+  #particle-canvas { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+  .s1-content { position: relative; z-index: 11; text-align: center; }
+  .s1-title {
+    font-size: clamp(2.8rem, 8vw, 5.5rem); font-weight: 300; letter-spacing: 0.08em; color: #fff;
+    text-shadow: 0 0 25px rgba(255,255,255,0.6), 0 0 50px rgba(126,200,227,0.4);
+  }
+  .s1-sub {
+    margin-top: 1.4rem; font-size: clamp(0.75rem, 2.2vw, 0.9rem); letter-spacing: 0.25em;
+    color: rgba(180,200,240,0.55); text-transform: uppercase;
+  }
+
+  /* --- SCREEN 2: INTERACTIVE BIOLUMINESCENT AQUARIUM --- */
+  #s2 { z-index: 5; padding: 0; background: #040812; }
+  #petal-canvas { position: absolute; inset: 0; z-index: 1; cursor: crosshair; touch-action: none; }
+  .s2-content {
+    position: relative; z-index: 2; text-align: center; pointer-events: none; padding: 2.2rem;
+    background: rgba(8, 14, 28, 0.35); border-radius: 20px; border: 0.5px solid rgba(126,200,227,0.1);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); max-width: 380px; width: 90%;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+  }
+  .s2-title { font-size: clamp(1.15rem, 3.5vw, 1.8rem); font-weight: 300; color: rgba(255,255,255,0.92); line-height: 1.4; }
+  /* UPDATE TEKS PETUNJUK HYDRANGEA */
+  .s2-hint { margin-top: 1rem; font-size: 0.72rem; color: #7EC8E3; letter-spacing: 0.15em; text-transform: uppercase; opacity: 0.85; text-shadow: 0 0 8px rgba(126,200,227,0.5); }
+
+  /* --- SCREEN 3: SURAT --- */
+  #s3 { z-index: 10; }
+  .illustration-box {
+    margin-bottom: 1.6rem; display: flex; justify-content: space-between; align-items: center;
+    background: rgba(10, 20, 40, 0.35); padding: 1.2rem; border-radius: 16px; border: 0.5px solid rgba(126,200,227,0.15);
+    height: 140px; position: relative; overflow: hidden;
+  }
+  #hydrangea-svg { 
+    width: 110px; height: 110px; position: absolute; left: 15px; bottom: 5px; z-index: 2;
+    filter: drop-shadow(0 0 20px rgba(164,229,255,0.65)) drop-shadow(0 0 4px rgba(181,209,255,0.4)); 
+  }
+  
+  .cat-wrapper {
+    position: absolute; bottom: 15px; right: -80px; width: 75px; height: auto; z-index: 3;
+    animation: catWalk 16s linear infinite;
+  }
+  #cat-svg {
+    width: 100%; height: auto;
+    filter: drop-shadow(0 0 15px rgba(255,145,75,0.4));
+    animation: catBounce 0.6s ease-in-out infinite alternate;
+  }
+
+  @keyframes catWalk {
+    0% { right: -80px; transform: scaleX(1); }
+    45% { right: calc(100% + 10px); transform: scaleX(1); }
+    45.01% { transform: scaleX(-1); }
+    50% { right: calc(100% + 10px); transform: scaleX(-1); }
+    95% { right: -80px; transform: scaleX(-1); }
+    100% { right: -80px; transform: scaleX(1); }
+  }
+
+  @keyframes catBounce {
+    0% { transform: translateY(0) rotate(0deg); }
+    100% { transform: translateY(-4px) rotate(1deg); }
+  }
+
+  .glass-card p { font-size: clamp(0.88rem, 2.2vw, 0.98rem); font-weight: 300; line-height: 1.75; color: rgba(225, 238, 255, 0.95); text-align: justify; }
+  .glass-card .signature { display: block; margin-top: 1.2rem; font-size: 0.8rem; letter-spacing: 0.2em; color: rgba(164,229,255,0.8); text-transform: uppercase; text-align: right; }
+
+  /* --- SCREEN 4: INPUT MESSAGE --- */
+  #s4 { z-index: 10; }
+  .message-container { text-align: center; width: 100%; }
+  .letter-glow-icon {
+    width: 50px; height: 50px; fill: none; stroke: #7EC8E3; stroke-width: 1.2;
+    filter: drop-shadow(0 0 12px rgba(126,200,227,0.6)); margin: 0 auto 0.8rem;
+  }
+  .message-label { font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(164,229,255,0.8); margin-bottom: 1.2rem; display: block; }
+  .message-box {
+    width: 100%; height: 140px; background: rgba(10, 18, 36, 0.5); border: 0.5px solid rgba(126,200,227,0.25);
+    border-radius: 16px; padding: 1.1rem; font-family: 'Inter', sans-serif; font-size: 0.9rem; color: #fff;
+    resize: none; outline: none; user-select: text; transition: all 0.4s ease; line-height: 1.5;
+  }
+  .message-box:focus { border-color: rgba(164,229,255,0.6); background: rgba(14, 26, 50, 0.6); box-shadow: 0 0 18px rgba(126,200,227,0.25); }
+  .message-box::placeholder { color: rgba(150, 180, 220, 0.22); }
+
+  /* --- SCREEN 5: FINAL PAGE --- */
+  #s5 { z-index: 10; }
+  .final-illustration {
+    position: relative; height: 80px; width: 100%; display: flex; justify-content: center; align-items: center; margin-bottom: 1rem;
+  }
+  .heart-icon {
+    font-size: 2.5rem; color: #7EC8E3; z-index: 2;
+    filter: drop-shadow(0 0 15px rgba(126,200,227,0.8));
+    animation: heartbeat 1.4s infinite ease-in-out;
+  }
+  @keyframes heartbeat {
+    0%, 100% { transform: scale(1); }
+    30% { transform: scale(1.15); }
+    45% { transform: scale(1.05); }
+    60% { transform: scale(1.2); }
+  }
+  .mini-jelly {
+    position: absolute; width: 35px; height: auto; fill: rgba(181, 209, 255, 0.25);
+    filter: drop-shadow(0 0 8px rgba(164,229,255,0.3));
+    animation: floatJelly 4s infinite ease-in-out;
+  }
+  @keyframes floatJelly {
+    0%, 100% { transform: translateY(5px) scaleY(1); }
+    50% { transform: translateY(-12px) scaleY(0.9); }
+  }
+  .final-title { font-size: 1.35rem; font-weight: 400; color: #fff; letter-spacing: 0.08em; margin-bottom: 1.2rem; text-shadow: 0 0 10px rgba(126,200,227,0.4); }
+  .final-text { font-size: 0.9rem !important; text-align: center !important; line-height: 1.7; color: rgba(195, 215, 245, 0.85) !important; }
+
+  /* --- NAVIGATION BUTTONS --- */
+  .nav-btn-container {
+    position: fixed; bottom: 2.5rem; left: 50%; transform: translateX(-50%);
+    z-index: 150; display: flex; gap: 1rem; justify-content: center; width: 90%; max-width: 400px;
+  }
+  .btn-base {
+    background: rgba(12, 18, 32, 0.4); border: 0.5px solid rgba(164,229,255,0.3);
+    color: rgba(164,229,255,0.8); font-family: 'Inter', sans-serif; font-size: 0.72rem;
+    letter-spacing: 0.2em; text-transform: uppercase; padding: 0.8rem 2rem;
+    border-radius: 100px; cursor: pointer; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    white-space: nowrap; backdrop-filter: blur(5px);
+  }
+  .btn-base:hover { background: rgba(126,200,227,0.15); border-color: rgba(126,200,227,0.7); color: #fff; box-shadow: 0 0 15px rgba(126,200,227,0.3); }
+  .btn-base:disabled { opacity: 0.4; cursor: not-allowed; }
+  
+  #back-btn { display: none; }
+  #back-btn.visible { display: inline-block; }
+  #next-btn { flex-grow: 1; text-align: center; }
+
+  /* --- MUSIC TOGGLE --- */
+  #music-btn {
+    position: fixed; top: 1.5rem; right: 1.5rem; z-index: 200;
+    background: rgba(12, 18, 32, 0.3); border: 0.5px solid rgba(164,229,255,0.25);
+    border-radius: 100px; padding: 0.55rem 1.2rem; display: flex; align-items: center; gap: 0.5rem;
+    cursor: pointer; color: rgba(164,229,255,0.6); font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase;
+    backdrop-filter: blur(5px); transition: all 0.3s; opacity: 0; pointer-events: none;
+  }
+  #music-btn.visible { opacity: 1; pointer-events: all; }
+  #music-btn svg { width: 14px; height: 14px; fill: currentColor; }
+  #no-music { position: fixed; top: 1.5rem; right: 1.5rem; z-index: 200; font-size: 0.65rem; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(164,229,255,0.4); opacity: 0; pointer-events: none; text-align: right; line-height: 1.6; }
+  #no-music.visible { opacity: 1; }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <section class="screen active" id="s1">
+    <canvas id="particle-canvas"></canvas>
+    <div class="s1-content">
+      <div class="accent-line"></div>
+      <h1 class="s1-title">For My Love</h1>
+      <p class="s1-sub">Leave the noise behind. Click below to begin.</p>
+    </div>
+  </section>
+
+  <section class="screen" id="s2">
+    <canvas id="petal-canvas"></canvas>
+    <div class="s2-content">
+      <h2 class="s2-title">Every touch blooms a hydrangea. Just like how you bring color into my days.</h2>
+      <p class="s2-hint">Move around to scatter glowing hydrangea petals</p>
+    </div>
+  </section>
+
+  <section class="screen" id="s3">
+    <div class="glass-card">
+      <div class="illustration-box">
+        <svg id="hydrangea-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <g id="single-floret">
+              <path d="M 0,-5 C -2,-1 -3,0 -7,0 C -3,0 -2,1 0,5 C 2,1 3,0 7,0 C 3,0 2,-1 0,-5 Z" fill="inherit" />
+              <path d="M -5,0 C -1,-2 0,-3 0,-7 C 0,-3 1,-2 5,0 C 1,-2 0,3 0,7 C 0,3 -1,2 -5,0 Z" fill="inherit" />
+              <circle cx="0" cy="0" r="1" fill="#fff" opacity="0.9"/>
+            </g>
+            <linearGradient id="stem-grad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#2d4f7c"/><stop offset="100%" stop-color="#102236"/>
+            </linearGradient>
+          </defs>
+          
+          <path d="M 50,68 Q 48,85 45,95" fill="none" stroke="url(#stem-grad)" stroke-width="3" stroke-linecap="round"/>
+          <path d="M 48,72 Q 22,72 18,58 Q 35,55 48,72" fill="#162c4e" opacity="0.5"/>
+          <path d="M 52,75 Q 78,75 82,62 Q 65,58 52,75" fill="#162c4e" opacity="0.5"/>
+
+          <g transform="translate(50,45)">
+            <use href="#single-floret" x="-15" y="-12" fill="#28447d" transform="rotate(15, -15, -12) scale(1.1)" />
+            <use href="#single-floret" x="16" y="-14" fill="#233d75" transform="rotate(-35, 16, -14) scale(1)" />
+            <use href="#single-floret" x="-18" y="10" fill="#2a4782" transform="rotate(45, -18, 10) scale(1)" />
+            <use href="#single-floret" x="18" y="12" fill="#1f366b" transform="rotate(-20, 18, 12) scale(1.1)" />
+            <use href="#single-floret" x="0" y="-22" fill="#25407a" transform="rotate(10, 0, -22) scale(0.9)" />
+            <use href="#single-floret" x="-2" y="22" fill="#233d75" transform="rotate(55, -2, 22) scale(0.95)" />
+            <use href="#single-floret" x="-12" y="-2" fill="#416bb3" transform="rotate(12, -12, -2)" />
+            <use href="#single-floret" x="12" y="-3" fill="#4975bf" transform="rotate(-18, 12, -3)" />
+            <use href="#single-floret" x="-5" y="-12" fill="#3b63a8" transform="rotate(70, -5, -12)" />
+            <use href="#single-floret" x="6" y="-10" fill="#4b79c7" transform="rotate(-40, 6, -10)" />
+            <use href="#single-floret" x="-7" y="12" fill="#4571ba" transform="rotate(25, -7, 12)" />
+            <use href="#single-floret" x="7" y="13" fill="#3e68ad" transform="rotate(-60, 7, 13)" />
+            <use href="#single-floret" x="-4" y="2" fill="#7ba3e3" transform="rotate(-15, -4, 2) scale(1.05)" />
+            <use href="#single-floret" x="5" y="3" fill="#91b5f2" transform="rotate(28, 5, 3) scale(1)" />
+            <use href="#single-floret" x="0" y="-4" fill="#a6c7ff" transform="rotate(5, 0, -4) scale(0.95)" />
+            <use href="#single-floret" x="-11" y="-18" fill="#6992d9" transform="rotate(-5, -11, -18) scale(0.85)" />
+            <use href="#single-floret" x="11" y="-18" fill="#729be0" transform="rotate(50, 11, -18) scale(0.85)" />
+          </g>
+        </svg>
+
+        <div class="cat-wrapper">
+          <svg id="cat-svg" viewBox="0 0 64 48" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="36" cy="30" rx="16" ry="11" fill="#ff9647"/>
+            <circle cx="46" cy="22" r="8.5" fill="#ff9647"/>
+            <polygon points="39,16 43,10 45,15" fill="#ffb47d"/>
+            <polygon points="49,15 52,9 55,15" fill="#ffb47d"/>
+            <path d="M41,23 Q43,25 44,23 M48,23 Q50,25 51,23" fill="none" stroke="#aa4e00" stroke-width="1.5"/>
+            <path d="M21,33 Q15,30 16,24 Q17,18 21,20" fill="none" stroke="#ff9647" stroke-width="3.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+      </div>
+      <div class="accent-line"></div>
+      <p>
+        I know life gets overwhelming sometimes, and you always try to handle everything on your own.<br><br>
+        But please remember, you don't have to be strong all the time. Whenever you're tired, you have me to lean on.<br><br>
+        Thank you for being my quiet place in this loud world. Take a deep breath today, Zaline. You are more than enough.
+      </p>
+      <span class="signature">— R.</span>
+    </div>
+  </section>
+
+  <section class="screen" id="s4">
+    <div class="glass-card">
+      <div class="message-container">
+        <svg class="letter-glow-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M22 6C22 4.9 21.1 4 20 4H4C2.9 4 2 4.9 2 6M22 6V18C22 19.1 21.1 20 20 20H4C2.9 20 2 19.1 2 18V6M22 6L12 13L2 6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <label class="message-label" for="jalin-input">Leave a drop of your thoughts...</label>
+        <div class="accent-line"></div>
+        <textarea class="message-box" id="jalin-input" placeholder="Type your message here..."></textarea>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="s5">
+    <div class="glass-card">
+      <div class="final-illustration">
+        <svg class="mini-jelly" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12,2A8,8 0 0,0 4,10V12H20V10A8,8 0 0,0 12,2M6,14C6,15.1 6.9,16 8,16C9.1,16 10,15.1 10,14V22H8V18H6V14M14,14V22H12V18H10V14C10,15.1 10.9,16 12,16C13.1,16 14,15.1 14,14M18,14V18H16V22H14V14C14,15.1 14.9,16 16,16C17.1,16 18,15.1 18,14Z"/>
+        </svg>
+        <div class="heart-icon">♥</div>
+      </div>
+      <h2 class="final-title">Sent Smoothly.</h2>
+      <div class="accent-line"></div>
+      <p class="final-text">
+        Your thoughts have drifted safely into the deep blue.<br><br>
+        Thank you for sharing your mind with me. Now, close your eyes, take another deep breath, and have a beautiful rest.
+      </p>
+    </div>
+  </section>
+
+  <div class="nav-btn-container">
+    <button class="btn-base" id="back-btn">Back</button>
+    <button class="btn-base" id="next-btn">Begin</button>
+  </div>
+
+  <audio id="bg-audio" loop preload="auto">
+    <source src="sparks.mp3" type="audio/mpeg">
+  </audio>
+
+  <button id="music-btn" aria-label="Toggle music">
+    <svg id="icon-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+    <svg id="icon-pause" viewBox="0 0 24 24" style="display:none"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+    <span id="music-label">Play</span>
+  </button>
+  <div id="no-music">Taruh <strong style="color:rgba(126,200,227,0.55)">sparks.mp3</strong><br>di folder yang sama</div>
+
+</div>
+
+<script>
+(function() {
+  var currentScreen = 1;
+  var totalScreens = 5;
+  var nextBtn = document.getElementById('next-btn');
+  var backBtn = document.getElementById('back-btn');
+  var btnContainer = document.querySelector('.nav-btn-container');
+
+  var screens = [
+    null,
+    document.getElementById('s1'),
+    document.getElementById('s2'),
+    document.getElementById('s3'),
+    document.getElementById('s4'),
+    document.getElementById('s5')
+  ];
+
+  var labels = ['Begin', 'Continue', 'Write Message', 'Send Message', ''];
+
+  function updateNavigationButtons() {
+    if (currentScreen > 1 && currentScreen < totalScreens) {
+      backBtn.classList.add('visible');
+    } else {
+      backBtn.classList.remove('visible');
+    }
+
+    if (currentScreen === totalScreens) {
+      btnContainer.style.display = 'none';
+    } else {
+      nextBtn.textContent = labels[currentScreen - 1];
+    }
+  }
+
+  // --- LOGIC TOMBOL NEXT ---
+  nextBtn.addEventListener('click', function() {
+    if (currentScreen === 4) {
+      sendFormMessage();
+      return;
+    }
+
+    if (currentScreen >= totalScreens) return;
+
+    var prevElement = screens[currentScreen];
+    prevElement.classList.remove('active');
+    prevElement.classList.add('exit-left');
+
+    currentScreen++;
+    
+    var nextElement = screens[currentScreen];
+    nextElement.classList.add('active');
+
+    setTimeout(function() { prevElement.classList.remove('exit-left'); }, 600);
+    updateNavigationButtons();
+  });
+
+  // --- LOGIC TOMBOL BACK ---
+  backBtn.addEventListener('click', function() {
+    if (currentScreen <= 1) return;
+
+    var prevElement = screens[currentScreen];
+    prevElement.classList.remove('active');
+    prevElement.classList.add('exit-right');
+
+    currentScreen--;
+
+    var nextElement = screens[currentScreen];
+    nextElement.classList.add('enter-left');
+    nextElement.offsetHeight; 
+    nextElement.classList.remove('enter-left');
+    nextElement.classList.add('active');
+
+    setTimeout(function() { prevElement.classList.remove('exit-right'); }, 600);
+    updateNavigationButtons();
+  });
+
+  // ---- AUTOMATIC API MESSAGE SEND (Web3Forms) ----
+  function sendFormMessage() {
+    var jalinInput = document.getElementById('jalin-input');
+    var text = jalinInput.value.trim();
+    if (!text) {
+      alert("Please type a message first before sending.");
+      return;
+    }
+
+    nextBtn.disabled = true;
+    nextBtn.textContent = "Sending...";
+    backBtn.classList.remove('visible');
+
+    var formData = new FormData();
+    formData.append("access_key", "4608f921-a138-44a5-a57c-647fa5ceb9be");
+    formData.append("from_name", "Web Jalin (By Rafa)");
+    formData.append("subject", "Jalin nulis pesan baru buat lu!");
+    formData.append("message", text);
+
+    fetch("https://api.web3forms.com/submit", {
+      method: "POST",
+      body: formData
+    })
+    .then(function(response) {
+      if (response.ok) {
+        var prevElement = screens[4];
+        prevElement.classList.remove('active');
+        prevElement.classList.add('exit-left');
+
+        currentScreen = 5;
+        screens[5].classList.add('active');
+
+        setTimeout(function() { prevElement.classList.remove('exit-left'); }, 600);
+        updateNavigationButtons();
+      } else {
+        alert("Something went wrong. Please try again.");
+        nextBtn.disabled = false;
+        nextBtn.textContent = labels[3];
+        updateNavigationButtons();
+      }
+    })
+    .catch(function(error) {
+      alert("Connection error. Could not send message.");
+      nextBtn.disabled = false;
+      nextBtn.textContent = labels[3];
+      updateNavigationButtons();
+    });
+  }
+
+  // ---- PARTICLE SYSTEM (Screen 1) ----
+  var pCanvas = document.getElementById('particle-canvas');
+  var pCtx = pCanvas.getContext('2d');
+  var particles = [];
+  function resizeParticleCanvas() { pCanvas.width = window.innerWidth; pCanvas.height = window.innerHeight; }
+  resizeParticleCanvas();
+  var PARTICLE_COLORS = ['rgba(164,229,255,', 'rgba(139,167,217,', 'rgba(58,95,173,', 'rgba(180,210,240,'];
+  function createParticle() { return { x: Math.random() * pCanvas.width, y: Math.random() * pCanvas.height, r: Math.random() * 2.8 + 0.6, alpha: Math.random() * 0.6 + 0.1, vx: (Math.random() - 0.5) * 0.4, vy: -(Math.random() * 0.5 + 0.15), color: PARTICLE_COLORS[Math.floor(Math.random() * PARTICLE_COLORS.length)], life: Math.random() * 250 + 100, age: 0, maxAlpha: Math.random() * 0.5 + 0.1 }; }
+  for (var i = 0; i < 90; i++) { var p = createParticle(); p.age = Math.random() * p.life; particles.push(p); }
+  function animateParticles() { requestAnimationFrame(animateParticles); pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height); for (var i = particles.length - 1; i >= 0; i--) { var p = particles[i]; p.x += p.vx; p.y += p.vy; p.age++; var lifeRatio = p.age / p.life; var a = lifeRatio < 0.2 ? (lifeRatio / 0.2) * p.maxAlpha : lifeRatio > 0.7 ? ((1 - lifeRatio) / 0.3) * p.maxAlpha : p.maxAlpha; a = Math.max(0, a); pCtx.beginPath(); pCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2); pCtx.fillStyle = p.color + a.toFixed(3) + ')'; pCtx.fill(); if (p.age >= p.life || p.y < -10) { particles[i] = createParticle(); particles[i].y = pCanvas.height + 5; } } }
+  animateParticles();
+
+  // ---- REMADE AQUARIUM SYSTEM WITH SHOAL OF NEON FISH (Screen 2) ----
+  var petalCanvas = document.getElementById('petal-canvas');
+  var petalCtx = petalCanvas.getContext('2d');
+  var petals = []; var marineCreatures = [];
+  function resizePetalCanvas() { petalCanvas.width = window.innerWidth; petalCanvas.height = window.innerHeight; }
+  resizePetalCanvas();
+  
+  function spawnAquariumLife() {
+    // 1 x Stingray (Ikan Pari)
+    marineCreatures.push({
+      type: 'stingray',
+      x: Math.random() * window.innerWidth,
+      y: Math.random() * window.innerHeight,
+      speed: 0.6,
+      angle: Math.random() * Math.PI * 2,
+      targetAngle: Math.random() * Math.PI * 2,
+      size: 38,
+      glowColor: 'rgba(0, 210, 255, 0.45)'
+    });
+    
+    // 3 x Jellyfish (Ubur-ubur neon)
+    for (var j = 0; j < 3; j++) {
+      marineCreatures.push({
+        type: 'jellyfish',
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * (window.innerHeight * 0.7) + window.innerHeight * 0.1,
+        speed: Math.random() * 0.2 + 0.15,
+        angle: -Math.PI / 2 + (Math.random() - 0.5) * 0.3,
+        size: Math.random() * 5 + 11,
+        pulse: Math.random() * Math.PI * 2,
+        pulseSpeed: Math.random() * 0.04 + 0.02,
+        glowColor: 'rgba(164, 229, 255, 0.6)'
+      });
+    }
+
+    // 8 x Neon Small Fish
+    for (var f = 0; f < 8; f++) {
+      marineCreatures.push({
+        type: 'neonfish',
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
+        speed: Math.random() * 0.5 + 0.7,
+        angle: Math.random() * Math.PI * 2,
+        targetAngle: Math.random() * Math.PI * 2,
+        size: Math.random() * 3 + 6,
+        swimCycle: Math.random() * Math.PI * 2,
+        glowColor: 'rgba(0, 255, 210, 0.65)'
+      });
+    }
+  }
+  spawnAquariumLife();
+
+  /* UPDATE PALET WARNA KELOPAK HYDRANGEA BIOLUMINESCENT (BIRU/CYAN NEON) */
+  var PETAL_COLORS = [['rgba(126,200,227,', 'rgba(58,95,173,'],['rgba(164,229,255,', 'rgba(181,209,255,']];
+  function createPetal(x, y) { var colorSet = PETAL_COLORS[Math.floor(Math.random() * PETAL_COLORS.length)]; return { x: x, y: y, vx: Math.cos(Math.random() * Math.PI * 2) * 0.5, vy: Math.sin(Math.random() * Math.PI * 2) * 0.3 - 0.2, size: Math.random() * 7 + 4, rotation: Math.random() * Math.PI * 2, rotSpeed: (Math.random() - 0.5) * 0.05, colorA: colorSet[0], colorB: colorSet[1], alpha: 0.85, life: 0, maxLife: 80 + Math.random() * 40, scaleX: 0.6 + Math.random() * 0.4, scaleY: 0.4 + Math.random() * 0.2 }; }
+  function spawnPetalsAt(x, y) { for (var i = 0; i < 2; i++) { petals.push(createPetal(x + (Math.random() - 0.5) * 10, y + (Math.random() - 0.5) * 10)); } }
+
+  // FUNGSI RENDER DRAWING MAKHLUK LAUT
+  function drawStingray(ctx, size) {
+    ctx.beginPath();
+    ctx.moveTo(0, -size * 0.4);
+    ctx.bezierCurveTo(size * 1.3, -size * 0.5, size * 1.5, size * 0.2, 0, size * 0.6);
+    ctx.bezierCurveTo(-size * 1.5, size * 0.2, -size * 1.3, -size * 0.5, 0, -size * 0.4);
+    ctx.fillStyle = 'rgba(18, 54, 110, 0.7)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(126, 225, 255, 0.35)';
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(0, size * 0.6);
+    ctx.quadraticCurveTo(Math.sin(Date.now() * 0.003) * 15, size * 1.2, 0, size * 2.2);
+    ctx.strokeStyle = 'rgba(0, 210, 255, 0.75)';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+  }
+
+  function drawJellyfish(ctx, size, pulse) {
+    var bounceY = Math.sin(pulse) * 4;
+    ctx.lineWidth = 1;
+    for(var t = -2; t <= 2; t++) {
+      ctx.beginPath();
+      ctx.moveTo(t * (size * 0.3), size * 0.4 + bounceY);
+      var waveX = Math.sin(Date.now() * 0.004 + t) * 8;
+      ctx.bezierCurveTo(t * (size * 0.3) + waveX, size * 1.2, t * (size * 0.2) - waveX, size * 2.0, t * (size * 0.4), size * 2.6);
+      ctx.strokeStyle = 'rgba(164, 229, 255, 0.3)';
+      ctx.stroke();
+    }
+    ctx.beginPath();
+    ctx.moveTo(-size, size * 0.3 + bounceY);
+    ctx.bezierCurveTo(-size, -size * 1.1 + bounceY, size, -size * 1.1 + bounceY, size, size * 0.3 + bounceY);
+    ctx.bezierCurveTo(size * 0.5, size * 0.5 + bounceY, -size * 0.5, size * 0.5 + bounceY, -size, size * 0.3 + bounceY);
+    ctx.closePath();
+    var grad = ctx.createLinearGradient(0, -size, 0, size);
+    grad.addColorStop(0, 'rgba(255, 255, 255, 0.65)');
+    grad.addColorStop(0.4, 'rgba(126, 200, 227, 0.45)');
+    grad.addColorStop(1, 'rgba(40, 75, 140, 0.1)');
+    ctx.fillStyle = grad;
+    ctx.fill();
+  }
+
+  function drawNeonFish(ctx, size, swimCycle) {
+    var tailWiggle = Math.sin(swimCycle) * 4;
+    ctx.beginPath();
+    ctx.moveTo(size * 1.2, 0);
+    ctx.bezierCurveTo(size * 0.4, -size * 0.4, -size * 0.4, -size * 0.3, -size, 0);
+    ctx.bezierCurveTo(-size * 0.4, size * 0.3, size * 0.4, size * 0.4, size * 1.2, 0);
+    ctx.closePath();
+    
+    var fishGrad = ctx.createLinearGradient(-size, 0, size * 1.2, 0);
+    fishGrad.addColorStop(0, 'rgba(0, 190, 255, 0.2)');
+    fishGrad.addColorStop(0.7, 'rgba(120, 235, 255, 0.85)');
+    fishGrad.addColorStop(1, 'rgba(255, 255, 255, 0.9)');
+    ctx.fillStyle = fishGrad;
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(-size, 0);
+    ctx.lineTo(-size * 1.6, -size * 0.5 + tailWiggle);
+    ctx.lineTo(-size * 1.4, 0);
+    ctx.lineTo(-size * 1.6, size * 0.5 + tailWiggle);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(0, 255, 210, 0.7)';
+    ctx.fill();
+  }
+
+  function animatePetals() {
+    requestAnimationFrame(animatePetals); 
+    petalCtx.clearRect(0, 0, petalCanvas.width, petalCanvas.height);
+    
+    for (var i = 0; i < marineCreatures.length; i++) {
+      var c = marineCreatures[i];
+      
+      if (c.type === 'stingray') {
+        var diff = c.targetAngle - c.angle;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        c.angle += diff * 0.008;
+        c.x += Math.cos(c.angle) * c.speed;
+        c.y += Math.sin(c.angle) * c.speed;
+        if (Math.random() < 0.005) c.targetAngle = Math.random() * Math.PI * 2;
+      } 
+      else if (c.type === 'jellyfish') {
+        c.pulse += c.pulseSpeed;
+        var curSpeed = c.speed * (1.0 + Math.sin(c.pulse));
+        c.x += Math.cos(c.angle) * curSpeed;
+        c.y += Math.sin(c.angle) * curSpeed;
+        if (c.y < -100) { c.y = window.innerHeight + 50; c.x = Math.random() * window.innerWidth; }
+      }
+      else if (c.type === 'neonfish') {
+        c.swimCycle += 0.22;
+        var diffFish = c.targetAngle - c.angle;
+        while (diffFish < -Math.PI) diffFish += Math.PI * 2;
+        while (diffFish > Math.PI) diffFish -= Math.PI * 2;
+        c.angle += diffFish * 0.04;
+        c.x += Math.cos(c.angle) * c.speed;
+        c.y += Math.sin(c.angle) * c.speed;
+        
+        if (Math.random() < 0.02) {
+          c.targetAngle = Math.random() * Math.PI * 2;
+          c.speed = Math.random() * 0.5 + 0.7;
+        }
+      }
+
+      var buf = c.size * 3;
+      if (c.x < -buf) c.x = window.innerWidth + buf;
+      if (c.x > window.innerWidth + buf) c.x = -buf;
+      if (c.y < -buf) c.y = window.innerHeight + buf;
+      if (c.y > window.innerHeight + buf) c.y = -buf;
+
+      petalCtx.save();
+      petalCtx.translate(c.x, c.y);
+      petalCtx.rotate(c.angle + (c.type === 'stingray' ? Math.PI/2 : 0));
+      petalCtx.shadowBlur = c.type === 'neonfish' ? 14 : 24;
+      petalCtx.shadowColor = c.glowColor;
+      
+      if (c.type === 'stingray') {
+        drawStingray(petalCtx, c.size);
+      } else if (c.type === 'jellyfish') {
+        drawJellyfish(petalCtx, c.size, c.pulse);
+      } else if (c.type === 'neonfish') {
+        drawNeonFish(petalCtx, c.size, c.swimCycle);
+      }
+      petalCtx.restore();
+    }
+
+    // Interactive Rontokan Kelopak Hydrangea dengan Shadow Glow
+    for (var i = petals.length - 1; i >= 0; i--) {
+      var p = petals[i]; p.x += p.vx; p.y += p.vy; p.vy += 0.01; p.rotation += p.rotSpeed; p.life++;
+      if (p.life >= p.maxLife) { petals.splice(i, 1); continue; }
+      petalCtx.save(); petalCtx.translate(p.x, p.y); petalCtx.rotate(p.rotation); petalCtx.scale(p.scaleX, p.scaleY);
+      var lifeRatio = p.life / p.maxLife; var alpha = lifeRatio < 0.15 ? (lifeRatio / 0.15) * p.alpha : lifeRatio > 0.6 ? ((1 - lifeRatio) / 0.4) * p.alpha : p.alpha;
+      
+      // Kasih pendaran shadow glow tipis pada kelopak yang rontok
+      petalCtx.shadowBlur = 8;
+      petalCtx.shadowColor = 'rgba(164, 229, 255, 0.5)';
+      
+      petalCtx.beginPath(); petalCtx.arc(0, 0, p.size, 0, Math.PI * 2); fillStyle = p.colorA + Math.max(0, alpha).toFixed(2) + ')'; petalCtx.fillStyle = fillStyle; petalCtx.fill(); petalCtx.restore();
+    }
+  }
+
+  function getPos(e) { if (e.touches && e.touches.length > 0) return { x: e.touches[0].clientX, y: e.touches[0].clientY }; return { x: e.clientX, y: e.clientY }; }
+  petalCanvas.addEventListener('mousemove', function(e) { if (currentScreen === 2) { var pos = getPos(e); spawnPetalsAt(pos.x, pos.y); } });
+  petalCanvas.addEventListener('touchstart', function(e) { if (currentScreen === 2) { var pos = getPos(e); spawnPetalsAt(pos.x, pos.y); } });
+  petalCanvas.addEventListener('touchmove', function(e) { if (currentScreen === 2) { var pos = getPos(e); spawnPetalsAt(pos.x, pos.y); } });
+  animatePetals();
+
+  window.addEventListener('resize', function() { resizeParticleCanvas(); resizePetalCanvas(); });
+
+  // ---- MUSIC SYSTEM ----
+  var audio = document.getElementById('bg-audio'); var musicBtn = document.getElementById('music-btn');
+  var iconPlay = document.getElementById('icon-play'); var iconPause = document.getElementById('icon-pause');
+  var musicLabel = document.getElementById('music-label'); var noMusic = document.getElementById('no-music');
+  var musicPlaying = false; var audioReady = false;
+  audio.addEventListener('canplaythrough', function() { audioReady = true; noMusic.classList.remove('visible'); musicBtn.classList.add('visible'); });
+  audio.addEventListener('error', function() { audioReady = false; musicBtn.classList.remove('visible'); noMusic.classList.add('visible'); });
+  setTimeout(function() { if (!audioReady) { noMusic.classList.add('visible'); } }, 1800);
+  musicBtn.addEventListener('click', function() {
+    if (musicPlaying) { audio.pause(); musicPlaying = false; iconPlay.style.display = ''; iconPause.style.display = 'none'; musicLabel.textContent = 'Play'; } 
+    else { audio.play().then(function() { musicPlaying = true; iconPlay.style.display = 'none'; iconPause.style.display = ''; musicLabel.textContent = 'Pause'; }).catch(function() {}); }
+  });
+  document.addEventListener('click', function() {
+    if (audioReady && !musicPlaying) {
+      audio.volume = 0; audio.play().then(function() { musicPlaying = true; iconPlay.style.display = ''; iconPause.style.display = ''; musicLabel.textContent = 'Pause'; var vol = 0; var fadeIn = setInterval(function() { vol += 0.03; if (vol >= 0.7) { vol = 0.7; clearInterval(fadeIn); } audio.volume = vol; }, 50); }).catch(function() {});
+    }
+  }, { once: true });
+})();
+</script>
+</body>
+</html>
